@@ -3,7 +3,7 @@ import './App.css';
 
 function App() {
   return (
-    <div className="App">
+    <div className="family-tree">
       <header className="App-header">
         <img src={logo} className="App-logo" alt="logo" />
         <p>
