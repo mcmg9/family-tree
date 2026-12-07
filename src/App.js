@@ -1,23 +1,51 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import { createFamily, getFamilies } from "./services/familyService";
 
 function App() {
+  const [familyName, setFamilyName] = useState("");
+  const [families, setFamilies] = useState([]);
+
+  const loadFamilies = async () => {
+    const data = await getFamilies();
+    setFamilies(data);
+  };
+
+  useEffect(() => {
+    loadFamilies();
+  }, []);
+
+  const handleCreateFamily = async () => {
+    if (!familyName.trim()) return;
+
+    await createFamily(familyName);
+    setFamilyName("");
+
+    loadFamilies();
+  };
+
   return (
-    <div className="family-tree">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>Family Tree App</h1>
+
+      <input
+        type="text"
+        value={familyName}
+        onChange={(e) => setFamilyName(e.target.value)}
+        placeholder="Enter family name"
+      />
+
+      <button onClick={handleCreateFamily}>
+        Create Family
+      </button>
+
+      <h2>Your Families</h2>
+
+      {families.map((family) => (
+        <div key={family.id}>
+          <p>{family.familyName}</p>
+          <small>ID: {family.id}</small>
+        </div>
+      ))}
     </div>
   );
 }
