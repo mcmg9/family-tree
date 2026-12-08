@@ -1,51 +1,54 @@
-import React, { useState, useEffect } from "react";
-import { createFamily, getFamilies } from "./services/familyService";
+
+import {
+  createFamily,
+  addPersonToFamily,
+  getFamilyMembers
+} from "./services/familyService";
+
+import { createPerson } from "./services/personService";
 
 function App() {
-  const [familyName, setFamilyName] = useState("");
-  const [families, setFamilies] = useState([]);
 
-  const loadFamilies = async () => {
-    const data = await getFamilies();
-    setFamilies(data);
-  };
+  const testFamilyWorkflow = async () => {
+    try {
+      // 1. Create a family
+      const familyId = await createFamily("Guevara Family");
 
-  useEffect(() => {
-    loadFamilies();
-  }, []);
+      console.log("Family created:", familyId);
 
-  const handleCreateFamily = async () => {
-    if (!familyName.trim()) return;
+      // 2. Create a person
+      const personId = await createPerson({
+        firstName: "John",
+        middleName: "Michael",
+        lastName: "Guevara",
+        gender: "male",
+        dateOfBirth: "1950-04-15"
+      });
 
-    await createFamily(familyName);
-    setFamilyName("");
+      console.log("Person created:", personId);
 
-    loadFamilies();
+      // 3. Add person to family
+      await addPersonToFamily(familyId, personId);
+
+      console.log("Person added to family");
+
+      // 4. Retrieve family members
+      const members = await getFamilyMembers(familyId);
+
+      console.log("Family members:", members);
+
+    } catch (error) {
+      console.error("Workflow failed:", error);
+    }
   };
 
   return (
     <div>
       <h1>Family Tree App</h1>
 
-      <input
-        type="text"
-        value={familyName}
-        onChange={(e) => setFamilyName(e.target.value)}
-        placeholder="Enter family name"
-      />
-
-      <button onClick={handleCreateFamily}>
-        Create Family
+      <button onClick={testFamilyWorkflow}>
+        Test Family Workflow
       </button>
-
-      <h2>Your Families</h2>
-
-      {families.map((family) => (
-        <div key={family.id}>
-          <p>{family.familyName}</p>
-          <small>ID: {family.id}</small>
-        </div>
-      ))}
     </div>
   );
 }
